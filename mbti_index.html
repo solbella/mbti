@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>나의 공부 스타일 MBTI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Pretendard', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#4F46E5',
+                        primaryHover: '#4338CA',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 부드러운 화면 전환을 위한 애니메이션 정의 */
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        .fade-out {
+            animation: fadeOut 0.3s ease-in forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeOut {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(-10px); }
+        }
+        .hidden-screen {
+            display: none !important;
+        }
+        /* 버튼 클릭 시 약간 줄어드는 효과 */
+        .btn-active:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen flex flex-col font-sans text-slate-800">
+
+    <main class="flex-grow flex items-center justify-center p-4">
+        <!-- 메인 카드 컨테이너 -->
+        <div id="app-card" class="bg-white w-full max-w-md rounded-3xl shadow-xl overflow-hidden min-h-[400px] flex flex-col relative">
+            
+            <!-- 1. 시작 화면 -->
+            <div id="screen-start" class="p-8 flex flex-col items-center justify-center h-full flex-grow text-center fade-in">
+                <div class="w-20 h-20 bg-indigo-100 rounded-full flex items-center justify-center mb-6">
+                    <span class="text-4xl">📚</span>
+                </div>
+                <h1 class="text-2xl font-bold mb-3 text-slate-900">나의 공부 스타일 MBTI</h1>
+                <p class="text-slate-500 mb-8 leading-relaxed">
+                    나는 어떤 환경에서 최고의 효율을 낼까?<br>
+                    단 4개의 질문으로 나의 공부 스타일을 알아보세요!
+                </p>
+                <button onclick="startQuiz()" class="btn-active w-full bg-primary hover:bg-primaryHover text-white font-bold py-4 px-6 rounded-2xl transition duration-200 shadow-lg shadow-indigo-200">
+                    테스트 시작하기
+                </button>
+            </div>
+
+            <!-- 2. 질문 화면 -->
+            <div id="screen-question" class="hidden-screen p-6 flex flex-col h-full flex-grow">
+                <!-- 상단 진행바 -->
+                <div class="mb-8">
+                    <div class="flex justify-between text-sm font-semibold text-primary mb-2">
+                        <span>진행률</span>
+                        <span id="progress-text">1 / 4</span>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-2.5">
+                        <div id="progress-bar" class="bg-primary h-2.5 rounded-full transition-all duration-300 ease-out" style="width: 25%"></div>
+                    </div>
+                </div>
+
+                <!-- 질문 내용 -->
+                <div class="flex-grow flex flex-col justify-center mb-8">
+                    <h2 id="question-text" class="text-xl font-bold text-center text-slate-800 leading-snug break-keep">
+                        질문이 이곳에 표시됩니다.
+                    </h2>
+                </div>
+
+                <!-- 선택지 버튼 -->
+                <div class="flex flex-col gap-3">
+                    <button id="option-a" onclick="selectOption(0)" class="btn-active w-full bg-slate-50 hover:bg-indigo-50 border-2 border-slate-100 hover:border-indigo-200 text-slate-700 py-4 px-5 rounded-2xl transition duration-200 text-left font-medium text-lg leading-tight flex items-center min-h-[5rem]">
+                        <span class="w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center text-primary font-bold mr-4 shrink-0">A</span>
+                        <span id="option-a-text">선택지 1</span>
+                    </button>
+                    <button id="option-b" onclick="selectOption(1)" class="btn-active w-full bg-slate-50 hover:bg-indigo-50 border-2 border-slate-100 hover:border-indigo-200 text-slate-700 py-4 px-5 rounded-2xl transition duration-200 text-left font-medium text-lg leading-tight flex items-center min-h-[5rem]">
+                        <span class="w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center text-primary font-bold mr-4 shrink-0">B</span>
+                        <span id="option-b-text">선택지 2</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3. 결과 화면 -->
+            <div id="screen-result" class="hidden-screen flex flex-col h-full overflow-y-auto">
+                <div class="bg-indigo-50 p-8 text-center rounded-b-3xl">
+                    <p class="text-sm font-bold text-primary mb-2">당신의 공부 스타일 MBTI는...</p>
+                    <h1 id="result-type" class="text-5xl font-black text-slate-900 mb-2 tracking-wider">MBTI</h1>
+                    <h2 id="result-name" class="text-xl font-bold text-slate-700">유형 이름</h2>
+                </div>
+                
+                <div class="p-6 flex flex-col gap-5 flex-grow">
+                    <!-- 요약 -->
+                    <div class="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm">
+                        <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">한 줄 요약</h3>
+                        <p id="result-summary" class="text-slate-800 font-medium text-lg break-keep">요약 내용입니다.</p>
+                    </div>
+                    <!-- 강점 -->
+                    <div class="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm">
+                        <h3 class="text-xs font-bold text-emerald-500 uppercase tracking-wider mb-2">✨ 공부 강점</h3>
+                        <p id="result-strength" class="text-slate-600 leading-relaxed">강점 내용입니다.</p>
+                    </div>
+                    <!-- 추천 학습법 -->
+                    <div class="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm">
+                        <h3 class="text-xs font-bold text-primary uppercase tracking-wider mb-2">💡 추천 학습법</h3>
+                        <p id="result-tip" class="text-slate-600 leading-relaxed">추천 학습법 내용입니다.</p>
+                    </div>
+                    
+                    <button onclick="resetQuiz()" class="btn-active w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-4 px-6 rounded-2xl transition duration-200 mt-4">
+                        테스트 다시 하기
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 하단 필수 안내 문구 -->
+    <footer class="py-6 text-center text-xs text-slate-400">
+        <p>본 결과는 실습용 간이 테스트이며 공식 MBTI 검사가 아닙니다.</p>
+    </footer>
+
+    <script>
+        // --- 1. 질문 데이터 ---
+        const questions = [
+            {
+                type: 'EI',
+                text: "새로운 과제가 주어졌을 때, 당신이 더 선호하는 방식은?",
+                options: [
+                    { value: 'E', text: "친구들이나 팀원들과 모여서 의견을 나누며 진행한다." },
+                    { value: 'I', text: "혼자 조용한 곳에서 차분하게 생각하며 진행한다." }
+                ]
+            },
+            {
+                type: 'SN',
+                text: "새로운 개념을 배울 때, 당신의 시선을 끄는 것은?",
+                options: [
+                    { value: 'S', text: "정확한 수치, 실험 데이터, 구체적인 사례들." },
+                    { value: 'N', text: "그 개념이 가지는 의미, 숨겨진 패턴, 새로운 아이디어." }
+                ]
+            },
+            {
+                type: 'TF',
+                text: "팀 프로젝트 중 의견 충돌이 발생했습니다. 당신의 판단 기준은?",
+                options: [
+                    { value: 'T', text: "무엇이 더 논리적이고 목표 달성에 효율적인가?" },
+                    { value: 'F', text: "어떻게 해야 팀원들이 상처받지 않고 좋은 분위기를 유지할까?" }
+                ]
+            },
+            {
+                type: 'JP',
+                text: "시험 기간이 다가옵니다. 당신의 공부 스타일은?",
+                options: [
+                    { value: 'J', text: "미리 세워둔 꼼꼼한 계획표에 따라 매일 꾸준히 공부한다." },
+                    { value: 'P', text: "미루다 마감 직전에 솟아나는 엄청난 몰입력으로 승부한다." }
+                ]
+            }
+        ];
+
+        // --- 2. 16가지 결과 데이터 ---
+        const resultsData = {
+            "ISTJ": { name: "철저한 계획가형", summary: "원칙과 계획은 나의 힘!", strength: "뛰어난 집중력과 책임감으로 정해진 분량을 완벽하게 소화합니다.", tip: "꼼꼼한 노트 필기와 일일 학습 플래너 작성이 가장 효과적입니다." },
+            "ISFJ": { name: "성실한 학자형", summary: "차분하고 묵묵하게 목표를 향해!", strength: "세부 사항을 잘 기억하고 반복 학습에 강하며, 배운 것을 꼼꼼히 정리합니다.", tip: "조용한 환경에서 오답 노트를 활용한 복습 위주의 학습을 추천합니다." },
+            "INFJ": { name: "통찰력 있는 탐구자형", summary: "나무보다 숲을 보는 깊이 있는 학습!", strength: "개념 이면의 의미와 전체적인 맥락을 파악하는 능력이 탁월합니다.", tip: "단순 암기보다는 마인드맵을 활용하여 개념 간의 연결 고리를 찾는 학습이 좋습니다." },
+            "INTJ": { name: "전략적인 분석가형", summary: "효율과 논리가 이끄는 스마트한 공부!", strength: "복잡한 이론을 빠르게 이해하고 자신만의 논리적 체계로 구조화합니다.", tip: "혼자서 집중할 수 있는 환경에서 스스로 문제를 출제하고 해결해 보는 방식을 추천합니다." },
+            "ISTP": { name: "실용적인 문제해결사형", summary: "직접 부딪혀보며 배우는 실전파!", strength: "실생활에 적용 가능한 지식을 빠르게 습득하며, 위기 대처 능력이 뛰어납니다.", tip: "장시간 앉아있는 것보다 짧고 굵게 집중하며, 실험이나 실습 위주의 학습이 효과적입니다." },
+            "ISFP": { name: "유연한 적응형", summary: "내 페이스에 맞춰 자유롭게!", strength: "현재 상황에 잘 적응하며, 스트레스 상황에서도 평정심을 잘 유지합니다.", tip: "딱딱한 계획표보다는 그날의 컨디션에 맞춰 유연하게 과목을 선택하는 것이 좋습니다." },
+            "INFP": { name: "이상적인 탐색가형", summary: "의미와 가치를 찾는 몰입의 시간!", strength: "자신이 관심 있는 분야에는 누구보다 깊이 빠져들어 놀라운 집중력을 보여줍니다.", tip: "학습 내용이 자신의 가치관이나 관심사와 어떻게 연결되는지 의미를 부여하며 공부하세요." },
+            "INTP": { name: "논리적인 사색가형", summary: "지적 호기심이 끝없이 샘솟는 아이디어 뱅크!", strength: "새로운 개념을 배우는 것을 즐기며, 논리적인 분석력과 비판적 사고력이 뛰어납니다.", tip: "'왜?'라는 질문을 던지며 원리를 깊게 파고드는 탐구 중심의 학습이 잘 맞습니다." },
+            "ESTP": { name: "활동적인 도전자형", summary: "백문이 불여일견, 직접 경험하는 게 최고!", strength: "순발력이 뛰어나고, 다양한 정보를 빠르게 흡수하여 실전에 적용합니다.", tip: "그룹 스터디에서 토론을 주도하거나, 경쟁 심리를 자극하는 퀴즈 형식의 학습을 추천합니다." },
+            "ESFP": { name: "사교적인 열정가형", summary: "함께 공부할 때 시너지가 팡팡!", strength: "긍정적인 에너지로 주변 분위기를 활기차게 만들며, 사람들과의 상호작용 속에서 잘 배웁니다.", tip: "친구들과 서로 질문을 주고받거나, 스터디 카페 등 개방된 공간에서의 학습을 추천합니다." },
+            "ENFP": { name: "창의적인 스파크형", summary: "새로운 아이디어로 가득한 브레인스토머!", strength: "상상력이 풍부하고, 다양한 과목을 융합하여 새로운 시각으로 접근하는 데 능합니다.", tip: "시각 자료를 적극 활용하고, 한 과목만 오래 하기보다 여러 과목을 번갈아 가며 공부하는 것이 좋습니다." },
+            "ENTP": { name: "기발한 논쟁가형", summary: "토론과 논쟁을 통해 성장하는 지성!", strength: "문제의 핵심을 빠르게 파악하고, 기존의 방식에 얽매이지 않는 창의적인 해결책을 제시합니다.", tip: "타인에게 자신이 배운 내용을 가르쳐보거나, 다양한 관점에서 주제를 분석하는 학습법이 효과적입니다." },
+            "ESTJ": { name: "체계적인 추진가형", summary: "목표를 향해 거침없이 전진!", strength: "명확한 목표 설정과 체계적인 실행력을 바탕으로 효율적으로 학습을 이끌어갑니다.", tip: "구체적인 단기 목표를 설정하고, 달성 시 스스로 보상하며 팀 프로젝트에서 리더 역할을 맡아보세요." },
+            "ESFJ": { name: "친선도모 협력가형", summary: "조화로운 분위기 속에서 피어나는 학구열!", strength: "타인에 대한 배려심이 깊고 책임을 다하며, 정해진 규칙과 틀 안에서 안정적으로 공부합니다.", tip: "화목한 분위기의 스터디 그룹에 참여하거나, 선생님이나 멘토와 피드백을 주고받는 학습이 좋습니다." },
+            "ENFJ": { name: "열정적인 리더형", summary: "모두와 함께 성장하는 멘토!", strength: "뛰어난 공감 능력과 리더십으로 타인의 성장을 돕는 과정에서 자신도 크게 발전합니다.", tip: "스터디를 직접 조직하여 이끌거나, 배운 내용을 친구들에게 요약해서 발표해 보는 것을 추천합니다." },
+            "ENTJ": { name: "단호한 지휘관형", summary: "큰 그림을 그리는 마스터마인드!", strength: "장기적인 안목으로 전체적인 구조를 짜고, 효율적으로 목표를 달성하는 전략적 사고가 뛰어납니다.", tip: "전체 목차와 학습 목표를 먼저 파악한 후 세부 내용으로 들어가는 하향식(Top-down) 학습법이 맞습니다." }
+        };
+
+        // --- 3. 상태 관리 변수 ---
+        let currentStep = 0; // 0~3 (총 4문항)
+        let userAnswers = {
+            EI: '',
+            SN: '',
+            TF: '',
+            JP: ''
+        };
+        let isAnimating = false;
+
+        // --- STREAMING_CHUNK:화면 제어 및 이벤트 함수 구현 중... ---
+
+        // 화면 전환 헬퍼 함수
+        function switchScreen(hideId, showId) {
+            const hideEl = document.getElementById(hideId);
+            const showEl = document.getElementById(showId);
+
+            // 1단계: 기존 화면 페이드 아웃
+            hideEl.classList.remove('fade-in');
+            hideEl.classList.add('fade-out');
+
+            setTimeout(() => {
+                // 2단계: 기존 화면 숨기고 새 화면 표시 준비
+                hideEl.classList.add('hidden-screen');
+                hideEl.classList.remove('fade-out');
+                
+                showEl.classList.remove('hidden-screen');
+                showEl.classList.remove('fade-out'); // 안전장치
+                showEl.classList.add('fade-in');
+                
+                isAnimating = false;
+            }, 300); // fade-out 애니메이션 시간과 일치
+        }
+
+        // 퀴즈 시작
+        function startQuiz() {
+            if (isAnimating) return;
+            isAnimating = true;
+            
+            currentStep = 0;
+            userAnswers = { EI: '', SN: '', TF: '', JP: '' };
+            renderQuestion();
+            
+            switchScreen('screen-start', 'screen-question');
+        }
+
+        // 질문 렌더링
+        function renderQuestion() {
+            const q = questions[currentStep];
+            
+            // 프로그레스 바 업데이트
+            const progressPercent = ((currentStep + 1) / questions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+            document.getElementById('progress-text').innerText = `${currentStep + 1} / ${questions.length}`;
+
+            // 질문과 선택지 텍스트 업데이트
+            document.getElementById('question-text').innerText = q.text;
+            document.getElementById('option-a-text').innerText = q.options[0].text;
+            document.getElementById('option-b-text').innerText = q.options[1].text;
+        }
+
+        // 옵션 선택 처리
+        function selectOption(optionIndex) {
+            if (isAnimating) return;
+            
+            const q = questions[currentStep];
+            const selectedValue = q.options[optionIndex].value;
+            
+            // 결과 저장
+            userAnswers[q.type] = selectedValue;
+
+            if (currentStep < questions.length - 1) {
+                // 다음 질문으로 부드럽게 넘어가기 위해 질문 영역만 페이드 아웃/인 처리
+                isAnimating = true;
+                const questionScreen = document.getElementById('screen-question');
+                
+                questionScreen.classList.remove('fade-in');
+                questionScreen.classList.add('fade-out');
+                
+                setTimeout(() => {
+                    currentStep++;
+                    renderQuestion();
+                    
+                    questionScreen.classList.remove('fade-out');
+                    // DOM 업데이트가 반영될 짧은 틈을 주기 위해 requestAnimationFrame 사용
+                    requestAnimationFrame(() => {
+                        questionScreen.classList.add('fade-in');
+                        isAnimating = false;
+                    });
+                }, 300);
+
+            } else {
+                // 모든 질문 완료 시 결과 화면으로 이동
+                showResult();
+            }
+        }
+
+        // 결과 계산 및 표시
+        function showResult() {
+            if (isAnimating) return;
+            isAnimating = true;
+
+            // 최종 MBTI 문자열 생성 (예: E + S + T + J = ESTJ)
+            const finalMBTI = userAnswers.EI + userAnswers.SN + userAnswers.TF + userAnswers.JP;
+            const result = resultsData[finalMBTI];
+
+            // 결과 화면 데이터 바인딩
+            document.getElementById('result-type').innerText = finalMBTI;
+            document.getElementById('result-name').innerText = result.name;
+            document.getElementById('result-summary').innerText = `"${result.summary}"`;
+            document.getElementById('result-strength').innerText = result.strength;
+            document.getElementById('result-tip').innerText = result.tip;
+
+            // 화면 전환
+            switchScreen('screen-question', 'screen-result');
+        }
+
+        // 퀴즈 초기화 (처음으로)
+        function resetQuiz() {
+            if (isAnimating) return;
+            isAnimating = true;
+            switchScreen('screen-result', 'screen-start');
+        }
+
+    </script>
+</body>
+</html>
